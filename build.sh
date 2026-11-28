@@ -29,6 +29,7 @@ CFLAGS=$(list "
     -Wextra
     -Wno-override-init
     -Werror
+    -Wno-unused-parameter
 ")
 
 CPPFLAGS=$(list "

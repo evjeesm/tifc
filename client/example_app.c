@@ -4,7 +4,7 @@
 
 typedef struct example_app
 {
-    Arena arena;
+    arena_t arena;
     const char *title;
 }
 example_app_t;
@@ -23,20 +23,27 @@ void app_init(void *app, tifc_t *tifc)
 {
     S_LOG(LOGGER_DEBUG, "example_app::app_init()\n");
     example_app_t *_app = app;
-    UNUSED(tifc);
 
     _app->title = "Hello Tifc App!\n";
-    _app->arena = (Arena){ 0 };
+    _app->arena = DEFAULT_ARENA;
 
     /* here goes ui setup code */
-    test_element_opts_t *opts = & (test_element_opts_t) {
+    test_element_opts_t *const opts = & (test_element_opts_t) {
         .impl = test_element_get_impl(),
         .arena =  &_app->arena,
+        .payload = (test_element_payload_t) { .text = _app->title, .text_size = 16 }
     };
 
-    
-    // ui_create_element(&tifc->ui, 
-    // tifc->ui
+    // // create new type of elements
+    // ui_id_t test_element_kind = ui_create_kind(ui, &(ui_kind_opts_t) {
+    //     .instance_size = sizeof(ui_element_t*),
+    //     .impl = ui_element_kind_impl }
+    // );
+
+    S_LOG(LOGGER_DEBUG, "  before ui_create_element \n");
+
+    ui_id_t element = ui_create_element(&tifc->ui, (ui_element_opts_t *const)opts);
+    UNUSED(element);
 }
 
 

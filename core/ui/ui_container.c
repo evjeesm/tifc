@@ -8,7 +8,7 @@
 #include <assert.h>
 #include <stdlib.h>
 
-static void *ui_container_alloc(Arena *const arena);
+static void *ui_container_alloc(arena_t *const arena);
 static void ui_container_init(ui_element_t *const ui_element, const void *const opts);
 static void ui_container_deinit(ui_element_t *const ui_element);
 static void ui_container_recalculate(ui_element_t *ui_element, disp_area_t *const bounds);
@@ -55,7 +55,7 @@ ui_element_interface_t ui_container_get_impl(void)
 }
 
 
-static void *ui_container_alloc(Arena *const arena)
+static void *ui_container_alloc(arena_t *const arena)
 {
     return arena_alloc(arena, sizeof(ui_container_t));
 }

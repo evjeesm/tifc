@@ -5,15 +5,12 @@
 #include "display.h"
 #include "input.h"
 
-#define UI_ELEMENT_FIELDS \
-
-
 typedef size_t ui_id_t;
 struct ui_element;
 
 typedef struct ui_element_interface
 {
-    void *(*alloc) (Arena *const arena);
+    void *(*alloc) (arena_t *const arena);
     void (*init) (struct ui_element *const element, const void *const opts);
     void (*deinit) (struct ui_element *const element);
     void (*recalculate) (struct ui_element *const element, disp_area_t *const bounds);
@@ -34,11 +31,12 @@ ui_element_interface_t;
 
 typedef struct ui_element
 {
-    ui_id_t                id;
-    ui_id_t                parent;
-    disp_area_t            area;
-    ui_element_interface_t impl;
-    Arena                 *arena;
+    ui_id_t                kind;    // used to retrieve kind of an instance
+    ui_id_t                id;      // identifies itself in hashmap of instances of the kind
+    ui_id_t                parent;  // parent link for referencing outer container
+    disp_area_t            area;    // area that element occupies
+    ui_element_interface_t impl;    // functionality
+    arena_t                *arena;  // allocator
 }
 ui_element_t;
 
@@ -46,12 +44,12 @@ ui_element_t;
 typedef struct
 {
     ui_element_interface_t impl;
-    Arena                 *arena;
+    arena_t                *arena;
 }
 ui_element_opts_t;
 
 
-void *ui_element_alloc(const ui_element_opts_t *const opts);
+void *ui_element_alloc(arena_t *const arena);
 void ui_element_init(ui_element_t *const ui_element, const ui_element_opts_t *const opts);
 void ui_element_deinit(ui_element_t *const ui_element);
 void ui_element_recalculate(ui_element_t *ui_element, disp_area_t *const bounds);

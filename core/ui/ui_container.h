@@ -9,6 +9,7 @@
 typedef struct
 {
     container_layout_opts_t layout;
+    arena_t                *arena;
 }
 ui_container_opts_t;
 

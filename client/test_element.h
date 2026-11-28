@@ -3,15 +3,27 @@
 
 #include "ui_element.h"
 
+typedef struct test_element_payload
+{
+    const char *text;
+    size_t text_size;
+}
+test_element_payload_t;
+
 typedef struct test_element_opts
 {
-    int sent;
+    ui_element_interface_t impl;
+    arena_t *arena;
+
+    test_element_payload_t payload;
 }
 test_element_opts_t;
 
-typedef struct test_element
+typedef struct test_element_t
 {
-    int sent;
+    ui_element_t ui_element;
+
+    test_element_payload_t payload;
 }
 test_element_t;
 

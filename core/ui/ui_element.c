@@ -6,11 +6,11 @@
 #define MIN_UI_ELEMENT_SIZE 2
 
 
-void *ui_element_alloc(const ui_element_opts_t *const opts)
+void *ui_element_alloc(arena_t *const arena)
 {
-    assert(opts);
+    assert(arena);
 
-    return opts->impl.alloc(opts->arena);
+    return arena_alloc(arena, sizeof(ui_element_t));
 }
 
 
@@ -19,9 +19,10 @@ void ui_element_init(ui_element_t *const ui_element, const ui_element_opts_t *co
     assert(ui_element);
     assert(opts);
 
+    S_LOG(LOGGER_DEBUG, "ui_element_init!\n");
     *ui_element = (ui_element_t){
         .impl = opts->impl,
-        .area = INVALID_AREA,
+        .area = {{0 , 0}, {30, 30 }},
         .arena = opts->arena,
     };
 
@@ -42,6 +43,7 @@ void ui_element_recalculate(ui_element_t *ui_element, disp_area_t *const bounds)
     assert(bounds);
 
     // ui_element->area = calc_area(&ui_element->layout, bounds);
+    ui_element->area = *bounds;
 
     if (IS_INVALID_AREA(&ui_element->area)) return;
 
@@ -54,6 +56,7 @@ void ui_element_render(const ui_element_t *ui_element, display_t *const display)
     assert(ui_element);
     assert(display);
 
+    S_LOG(LOGGER_DEBUG, "ui_element_render!\n");
     // dont render ui_element if has no valid area
     if (IS_INVALID_AREA(&ui_element->area)) return;
 

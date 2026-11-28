@@ -68,6 +68,7 @@ static void tifc_init(tifc_t *const tifc)
 static void tifc_render(tifc_t *const tifc)
 {
     display_clear(&tifc->display);
+    ui_render(&tifc->ui, &tifc->display);
     display_render(&tifc->display);
 }
 

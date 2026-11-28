@@ -37,12 +37,12 @@ HELP='List of sub-commands:\n
         ;;
         remake)
             echo Clean Remaking ...
-            git submodule foreach "make -j$THREADS clean; make -j$THREADS"
+            git submodule foreach "[ -e ./Makefile ] && (make -j$THREADS clean; make -j$THREADS) || echo 'skip make (no makefile)' "
             [ $? -ne 0 ] && exit $? || exit 0
         ;;
         make)
             echo Making ...
-            git submodule foreach "make -j$THREADS"
+            git submodule foreach "[ -e ./Makefile ] && (make -j$THREADS) || echo 'skip make (no makefile)' "
             [ $? -ne 0 ] && exit $? || exit 0
         ;;
         *)
