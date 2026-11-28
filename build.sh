@@ -246,7 +246,7 @@ build_executable() {
         status=$?
         : echo "COMPILE STATUS = $status" >&2
 
-        [ "$status" != 0 ] && { return "$status" ;}
+        [ $status -ne 0 ] && { exit "$status" ;}
 
         echo "Compiled: $compiled" >&2
     done

@@ -50,7 +50,7 @@ static void test_element_render(const ui_element_t *element, display_t *const di
     test_element_t *test_element = (test_element_t*)element;
     disp_pos_t pos = { 0, 0 };
     style_t style = { };
-    display_draw_string(display, test_element->payload.text_size, test_element->payload->text, pos, style);
+    display_draw_string(display, test_element->payload.text_size, test_element->payload.text, pos, style);
 }
 
 
