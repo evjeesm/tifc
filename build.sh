@@ -246,7 +246,9 @@ build_executable() {
         status=$?
         : echo "COMPILE STATUS = $status" >&2
 
-        [ $status -ne 0 ] && { exit "$status" ;}
+        [ $status -ne 0 ] && { 
+            rm ${BUILD_DIR}/${target}
+            exit "$status" ;}
 
         echo "Compiled: $compiled" >&2
     done
