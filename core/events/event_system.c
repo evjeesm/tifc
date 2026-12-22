@@ -2,6 +2,8 @@
 #include "assert.h"
 #include "utils.h"
 
+#define ARENA_IMPLEMENTATION
+#include "arena.h"
 
 void es_init(event_system_t *const es)
 {
@@ -19,7 +21,7 @@ void es_init(event_system_t *const es)
                                    .hashfunc = hash_longlong);
     assert((es->event_handlers) && "Failed to allocate hashmap!");
 
-    // eq_init(&es->event_handler_queue, &es->arena);
+    eq_init(&es->event_handler_queue, &g_default_arena);
 }
 
 void es_deinit(event_system_t *const es)
@@ -28,8 +30,7 @@ void es_deinit(event_system_t *const es)
     assert(es->event_types);
 
     // do we care about ongoing events?
-    // eq_deinit(&es->event_handler_queue);
-
+    eq_deinit(&es->event_handler_queue);
     hm_destroy(es->event_types);
 }
 

@@ -8,6 +8,7 @@
 
 PQ_DECLARE(event_id_t)
 typedef PQ(event_id_t) pq_t;
+typedef PQ_NODE(event_id_t) pq_node_t;
 
 typedef struct eq
 {

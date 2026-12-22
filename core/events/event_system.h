@@ -3,17 +3,16 @@
 
 #include "hashmap.h"
 #include "event_type.h"
-// #include "event_queue.h" /* eq_t */
-
+#include "event_queue.h" /* eq_t */
 
 typedef struct
 {
     hashmap_t *event_types;             // <event_type_t> a.k.a publisher
     hashmap_t *event_handlers;          // <event_handler_t>
-    // eq_t       event_handler_queue;     // <event_handler_t*>
+    eq_t       event_handler_queue;     // <event_handler_t*>
     event_id_t next_event_type_id;      // incremental id counter for registering new publishers
     event_id_t next_event_handler_id;   // this is used to store fired event status
-    // arena_t arena;                      // TODO: remove if not needed?
+    // arena_t *arena;                     // TODO: remove if not needed?
 }
 event_system_t;
 
