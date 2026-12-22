@@ -38,7 +38,7 @@ es_status_t es_create_publisher(event_system_t *const es, const event_type_opts_
 
     // Detecting if publisher of the event already registered in a system,
     // valid state and is a detectable runtime error
-    if (HM_ALREADY_EXISTS != status) return ES_EVENT_ALREADY_EXISTS;
+    if (HM_ALREADY_EXISTS == status) return ES_EVENT_ALREADY_EXISTS;
 
     *event = (event_type_t)
     {
