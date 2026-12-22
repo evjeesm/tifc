@@ -1,20 +1,21 @@
 #ifndef _UI_ELEMENT_H_
 #define _UI_ELEMENT_H_
 
-#include "arena.h"
+#include "ui_base.h"
 #include "display.h"
 #include "input.h"
 
-typedef size_t ui_id_t;
+
 struct ui_element;
 
 typedef struct ui_element_interface
 {
-    void *(*alloc) (arena_t *const arena);
-    void (*init) (struct ui_element *const element, const void *const opts);
-    void (*deinit) (struct ui_element *const element);
+    // optional override of the init
+    ui_status_t (*init)(struct ui_t *const ui, struct ui_element *const ui_element, const void *const opts, ui_id_t const id);
+
     void (*recalculate) (struct ui_element *const element, disp_area_t *const bounds);
     void (*render) (const struct ui_element *element, display_t *const display);
+
     void (*enter) (struct ui_element *const ui_element, const disp_pos_t pos);
     void (*hover) (struct ui_element *const ui_element, const disp_pos_t pos);
     void (*leave) (struct ui_element *const ui_element, const disp_pos_t pos);
@@ -49,9 +50,10 @@ typedef struct
 ui_element_opts_t;
 
 
+ui_kind_interface_t ui_element_get_kind_impl(void);
 void *ui_element_alloc(arena_t *const arena);
-void ui_element_init(ui_element_t *const ui_element, const ui_element_opts_t *const opts);
-void ui_element_deinit(ui_element_t *const ui_element);
+ui_status_t ui_element_init(struct ui_t *const ui, ui_element_t *const ui_element, const ui_element_opts_t *const opts, ui_id_t const id);
+void ui_element_deinit(struct ui_t *const ui, ui_element_t *const ui_element, ui_id_t const id);
 void ui_element_recalculate(ui_element_t *ui_element, disp_area_t *const bounds);
 void ui_element_render(const ui_element_t *ui_element, display_t *const display);
 void ui_element_enter(ui_element_t *const ui_element, const disp_pos_t pos);

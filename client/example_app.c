@@ -10,7 +10,7 @@ typedef struct example_app
 example_app_t;
 
 
-/* lets link client app staticly,
+/* lets link client app statically,
  * I will use global symbol for user data */
 void *app_get_data(void)
 {
@@ -22,15 +22,17 @@ void *app_get_data(void)
 void app_init(void *app, tifc_t *tifc)
 {
     S_LOG(LOGGER_DEBUG, "example_app::app_init()\n");
-    example_app_t *_app = app;
+    example_app_t * const _app = app;
 
     _app->title = "Hello Tifc App!\n";
     _app->arena = DEFAULT_ARENA;
 
     /* here goes ui setup code */
     test_element_opts_t *const opts = & (test_element_opts_t) {
-        .impl = test_element_get_impl(),
-        .arena =  &_app->arena,
+        .element_opts = {
+            .impl = test_element_get_impl(),
+            .arena =  &_app->arena,
+        },
         .payload = (test_element_payload_t) { .text = _app->title, .text_size = 16 }
     };
 

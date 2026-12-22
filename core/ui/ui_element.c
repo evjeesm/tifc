@@ -5,6 +5,14 @@
 
 #define MIN_UI_ELEMENT_SIZE 2
 
+ui_kind_interface_t ui_element_get_kind_impl(void)
+{
+    return (ui_kind_interface_t){
+        .inst_alloc = (inst_alloc_t) ui_element_alloc,
+        .inst_init = (inst_init_t) ui_element_init,
+        .inst_deinit = (inst_deinit_t) ui_element_deinit,
+    };
+}
 
 void *ui_element_alloc(arena_t *const arena)
 {
@@ -14,7 +22,7 @@ void *ui_element_alloc(arena_t *const arena)
 }
 
 
-void ui_element_init(ui_element_t *const ui_element, const ui_element_opts_t *const opts)
+ui_status_t ui_element_init(struct ui_t *const ui, ui_element_t *const ui_element, const ui_element_opts_t *const opts, ui_id_t const id)
 {
     assert(ui_element);
     assert(opts);
@@ -26,14 +34,16 @@ void ui_element_init(ui_element_t *const ui_element, const ui_element_opts_t *co
         .arena = opts->arena,
     };
 
-    ui_element->impl.init(ui_element, (void*) opts);
+    // override init of the element if present
+    if (ui_element->impl.init) return ui_element->impl.init(ui, ui_element, opts, id);
+
+    return UI_SUCCESS;
 }
 
 
-void ui_element_deinit(ui_element_t *const ui_element)
+void ui_element_deinit(struct ui_t *const ui, ui_element_t *const ui_element, ui_id_t const id)
 {
     assert(ui_element);
-    ui_element->impl.deinit(ui_element);
 }
 
 

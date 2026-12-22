@@ -1,3 +1,5 @@
+
+#include "ui.h"
 #include "ui_container.h"
 #include "display_types.h"
 
@@ -8,9 +10,6 @@
 #include <assert.h>
 #include <stdlib.h>
 
-static void *ui_container_alloc(arena_t *const arena);
-static void ui_container_init(ui_element_t *const ui_element, const void *const opts);
-static void ui_container_deinit(ui_element_t *const ui_element);
 static void ui_container_recalculate(ui_element_t *ui_element, disp_area_t *const bounds);
 static void ui_container_render(const ui_element_t *ui_element, display_t *const display);
 static void ui_container_enter(ui_element_t *const ui_element, const disp_pos_t pos);
@@ -23,6 +22,14 @@ static void ui_container_keystroke(ui_element_t *const ui_element, const keystro
 static void ui_container_recv_focus(ui_element_t *const ui_element);
 static void ui_container_lost_focus(ui_element_t *const ui_element);
 
+ui_kind_interface_t ui_container_get_kind_impl(void)
+{
+    return (ui_kind_interface_t) {
+        .inst_alloc = (inst_alloc_t) ui_container_alloc,
+        .inst_init = (inst_init_t) ui_container_init,
+        .inst_deinit = (inst_deinit_t) ui_container_deinit,
+    };
+}
 
 void ui_container_assign_child(ui_container_t *const container,
                                ui_id_t element_id, ui_id_t area_id)
@@ -37,9 +44,6 @@ void ui_container_assign_child(ui_container_t *const container,
 ui_element_interface_t ui_container_get_impl(void)
 {
     return (ui_element_interface_t) {
-         .alloc = ui_container_alloc,
-         .init = ui_container_init,
-         .deinit = ui_container_deinit,
          .recalculate = ui_container_recalculate,
          .render = ui_container_render,
          .enter = ui_container_enter,
@@ -55,22 +59,31 @@ ui_element_interface_t ui_container_get_impl(void)
 }
 
 
-static void *ui_container_alloc(arena_t *const arena)
+void *ui_container_alloc(arena_t *const arena)
 {
+    assert(arena);
+
     return arena_alloc(arena, sizeof(ui_container_t));
 }
 
 
-static void ui_container_init(ui_element_t *const ui_element, const void *const opts)
+ui_status_t ui_container_init(struct ui_t *const ui, ui_element_t *const ui_element, const void *const opts, ui_id_t const id)
 {
+    assert(ui);
+    assert(ui_element);
+    assert(opts);
+
+    const ui_container_opts_t *const _opts = opts;
+
     *(ui_container_t*)ui_element = (ui_container_t) {
         .children = sparse_create(.element_size = sizeof(ui_id_t)),
     };
-    UNUSED(opts);
+
+    return ui_create_component(ui, UI_KIND_ELEMENT, _opts->arena, &(ui_element_opts_t){.impl = {0}, .arena = _opts->arena, }, id);
 }
 
 
-static void ui_container_deinit(ui_element_t *const ui_element)
+void ui_container_deinit(struct ui_t *const ui, ui_element_t *const ui_element, ui_id_t const id)
 {
     sparse_destroy(((ui_container_t*)ui_element)->children);
 }

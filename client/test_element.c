@@ -1,9 +1,6 @@
 #include "test_element.h"
 
 
-static void *test_element_alloc(arena_t *const arena);
-static void test_element_init(ui_element_t *const element, const void *const opts);
-static void test_element_deinit(ui_element_t *const element);
 static void test_element_recalculate(ui_element_t *const element, disp_area_t *const bounds);
 static void test_element_render(const ui_element_t *element, display_t *const display);
 
@@ -11,30 +8,37 @@ static void test_element_render(const ui_element_t *element, display_t *const di
 ui_element_interface_t test_element_get_impl(void)
 {
     return (ui_element_interface_t){
-        .alloc = test_element_alloc,
+        // .alloc = test_element_alloc,
         .init = test_element_init,
-        .deinit = test_element_deinit,
+        // .deinit = test_element_deinit,
         .recalculate = test_element_recalculate,
         .render = test_element_render,
     };
 }
 
-
-static void *test_element_alloc(arena_t *const arena)
+void *test_element_alloc(arena_t *const arena)
 {
+    assert(arena);
+
     return arena_alloc(arena, sizeof(test_element_t));
 }
 
 
-static void test_element_init(ui_element_t *const element, const void *const opts)
+ui_status_t test_element_init(struct ui_t *const ui, ui_element_t *const element, const void *const opts, ui_id_t const id)
 {
+    assert(ui);
+    assert(element);
+    assert(opts);
+
     test_element_t * test_element = (test_element_t*) element;
     const test_element_opts_t *const test_element_opts = opts;
     test_element->payload = test_element_opts->payload;
+
+    return UI_SUCCESS;
 }
 
 
-static void test_element_deinit(ui_element_t *const element)
+void test_element_deinit(struct ui_t *const ui, ui_element_t *const element, ui_id_t const id)
 {
 }
 
