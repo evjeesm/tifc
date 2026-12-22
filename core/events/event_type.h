@@ -41,7 +41,7 @@ event_publisher_interface_t;
 
 typedef struct
 {
-    event_id_t type_id;
+    event_id_t event_type_id;
     event_publisher_interface_t impl;
     void *data;
 }
@@ -58,11 +58,12 @@ typedef struct
     void (*on_event) (void *const subscriber_data, event_type_t *const event_type, void *const event_data, const event_id_t handler);
     void (*on_publisher_close) (void *const subscriber_data, void *const event_type_data);
 }
-event_subcriber_interface_t;
+event_subscriber_interface_t;
 
 typedef struct
 {
-    event_subcriber_interface_t impl;
+    event_id_t event_type_id;
+    event_subscriber_interface_t impl;
     void *subscriber_data;
 }
 event_subscriber_opts_t;

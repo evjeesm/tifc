@@ -12,6 +12,8 @@ typedef struct ui_element_interface
 {
     // optional override of the init
     ui_status_t (*init)(struct ui_t *const ui, struct ui_element *const ui_element, const void *const opts, ui_id_t const id);
+    // override of the deinit
+    void (*deinit)(struct ui_t *const ui, struct ui_element *const ui_element, ui_id_t const id);
 
     void (*recalculate) (struct ui_element *const element, disp_area_t *const bounds);
     void (*render) (const struct ui_element *element, display_t *const display);

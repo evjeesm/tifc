@@ -3,16 +3,17 @@
 
 #include "hashmap.h"
 #include "event_type.h"
-#include "pq.h"
+// #include "event_queue.h" /* eq_t */
+
 
 typedef struct
 {
-    hashmap_t  *event_types;            // <event_type_t> a.k.a publisher
-    hashmap_t  *event_handlers;         // <event_handler_t>
-    pq_t       *event_handler_queue;    // <event_handler_t*>
+    hashmap_t *event_types;             // <event_type_t> a.k.a publisher
+    hashmap_t *event_handlers;          // <event_handler_t>
+    // eq_t       event_handler_queue;     // <event_handler_t*>
     event_id_t next_event_type_id;      // incremental id counter for registering new publishers
     event_id_t next_event_handler_id;   // this is used to store fired event status
-    Arena      arena;       // TODO: remove if not needed?
+    // arena_t arena;                      // TODO: remove if not needed?
 }
 event_system_t;
 
@@ -53,12 +54,12 @@ event_id_t es_send_event(event_system_t *const es, event_id_t event_type_id, voi
 /*
 * Subscribe to specific event to receive it.
 **/
-void es_subscribe(event_system_t *const es, const event_subscriber_opts_t *subsciber_opts);
+void es_subscribe(event_system_t *const es, const event_subscriber_opts_t *subscriber_opts);
 
 /*
 *  Unsubscribe from the given publisher
 **/
-void es_unsubscribe(event_system_t *const es, const event_subscriber_opts_t *subsciber_opts);
+void es_unsubscribe(event_system_t *const es, const event_subscriber_opts_t *subscriber_opts);
 
 /*
 *  Each tick event system iterates through all events ensuring that they've got dispatched

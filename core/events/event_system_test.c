@@ -32,14 +32,6 @@ typedef struct
 }
 subscriber_data_t;
 
-void subscriber_handle_event(void *const subscriber_data, event_type_t *const event_type, void *const event_data, const event_id_t handler)
-{
-}
-
-void subscriber_close(void *const subscriber_data, void *const event_type_data)
-{
-}
-
 void keyboard_subscribe(void *const subscriber, event_type_t *const event_type)
 {
     printf("SUBSCRIBE for keyboard; subscriber: (%p) -> event_type: (%p)\n", subscriber, event_type);
@@ -56,6 +48,11 @@ void keyboard_send(event_type_t *const event_type, event_handler_t *const handle
     printf("SEND keyboard; event_data: (%p) -> event_type: (%p)\n", handler->data, event_type);
 }
 
+void keyboard_receive(void *const subscriber_data, event_type_t *const event_type, void *const event_data, const event_id_t handler)
+{
+    printf("RECEIVE kb; subscriber_data: (%p), event_type: (%p), handler_id: (%zu)\n", subscriber_data, event_type, handler);
+}
+
 int keyboard_tick(event_type_t *const event_type, event_handler_t *const handler)
 {
     UNUSED(event_type, handler);
@@ -68,7 +65,12 @@ void keyboard_close(event_type_t *const event_type)
     printf("CLOSE keyboard event: (%p) \n", event_type);
 }
 
-static event_publisher_interface_t get_my_kb_event_impl(void)
+void keyboard_on_publisher_close(void *const subscriber_data, void *const event_type_data)
+{
+    printf("On CLOSE keyboard event\n");
+}
+
+static event_publisher_interface_t get_my_kb_event_pub_impl(void)
 {
     return (event_publisher_interface_t){
         .subscribe = keyboard_subscribe,
@@ -76,6 +78,14 @@ static event_publisher_interface_t get_my_kb_event_impl(void)
         .send = keyboard_send,
         .tick = keyboard_tick,
         .close = keyboard_close,
+    };
+}
+
+static event_subscriber_interface_t get_my_kb_event_sub_impl(void)
+{
+    return (event_subscriber_interface_t){
+        .on_event = keyboard_receive,
+        .on_publisher_close = keyboard_on_publisher_close,
     };
 }
 
@@ -94,6 +104,11 @@ void mouse_send(event_type_t *const event_type, event_handler_t *const handler)
     printf("DISPATCH mouse; event_data: (%p) -> event_type: (%p)\n", handler->data, event_type);
 }
 
+void mouse_receive(void *const subscriber_data, event_type_t *const event_type, void *const event_data, const event_id_t handler)
+{
+    printf("RECEIVE mouse; subscriber_data: (%p), event_type: (%p), handler_id: (%zu)\n", subscriber_data, event_type, handler);
+}
+
 int mouse_tick(event_type_t *const event_type, event_handler_t *const handler)
 {
     UNUSED(event_type, handler);
@@ -106,7 +121,12 @@ void mouse_close(event_type_t *const event_type)
     printf("CLOSE mouse event: (%p) \n", event_type);
 }
 
-static event_publisher_interface_t get_my_mouse_event_impl(void)
+void mouse_on_publisher_close(void *const subscriber_data, void *const event_type_data)
+{
+    printf("On PUBLISHER_CLOSE mouse event\n");
+}
+
+static event_publisher_interface_t get_my_mouse_event_pub_impl(void)
 {
     return (event_publisher_interface_t){
         .subscribe = mouse_subscribe,
@@ -114,6 +134,14 @@ static event_publisher_interface_t get_my_mouse_event_impl(void)
         .send = mouse_send,
         .tick = mouse_tick,
         .close = mouse_close,
+    };
+}
+
+static event_subscriber_interface_t get_my_mouse_event_sub_impl(void)
+{
+    return (event_subscriber_interface_t){
+        .on_event = mouse_receive,
+        .on_publisher_close = mouse_on_publisher_close,
     };
 }
 
@@ -134,14 +162,14 @@ static bool test_es(event_system_t *const es)
     keyboard_event_type_data_t keyboard_event_type_data = {0};
 
     event_type_opts_t my_mouse_event_type_opts = {
-        .type_id = MY_EVENT_MOUSE,
-        .impl = get_my_mouse_event_impl(),
+        .event_type_id = MY_EVENT_MOUSE,
+        .impl = get_my_mouse_event_pub_impl(),
         .data = &mouse_event_type_data,
     };
 
     event_type_opts_t my_keyboard_event_type_opts = {
-        .type_id = MY_EVENT_KEYBOARD,
-        .impl = get_my_kb_event_impl(),
+        .event_type_id = MY_EVENT_KEYBOARD,
+        .impl = get_my_kb_event_pub_impl(),
         .data = &keyboard_event_type_data,
     };
 
@@ -154,15 +182,18 @@ static bool test_es(event_system_t *const es)
     subscriber_data_t subscriber_data;
 
     event_subscriber_opts_t my_mouse_sub_opts = {
-        .impl = get_my_mouse_event_impl(),
-        .data = &subscriber_data,
+        .event_type_id = MY_EVENT_MOUSE,
+        .impl = get_my_mouse_event_sub_impl(),
+        .subscriber_data = &subscriber_data,
     };
+    es_subscribe(es, &my_mouse_sub_opts);
 
-    event_type_opts_t my_keyboard_sub_opts = {
-        .impl = get_my_kb_event_impl(),
-        .data = &subscriber_data,
+    event_subscriber_opts_t my_keyboard_sub_opts = {
+        .event_type_id = MY_EVENT_KEYBOARD,
+        .impl = get_my_kb_event_sub_impl(),
+        .subscriber_data = &subscriber_data,
     };
-    es_subscribe(es, 
+    es_subscribe(es, &my_keyboard_sub_opts);
 
     TEST_SUCCESS();
 }

@@ -44,6 +44,9 @@ ui_status_t ui_element_init(struct ui_t *const ui, ui_element_t *const ui_elemen
 void ui_element_deinit(struct ui_t *const ui, ui_element_t *const ui_element, ui_id_t const id)
 {
     assert(ui_element);
+
+    // override deinit
+    if (ui_element->impl.deinit) ui_element->impl.deinit(ui, ui_element, id);
 }
 
 

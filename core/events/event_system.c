@@ -18,6 +18,8 @@ void es_init(event_system_t *const es)
                                    .value_size = sizeof(event_handler_t),
                                    .hashfunc = hash_longlong);
     assert((es->event_handlers) && "Failed to allocate hashmap!");
+
+    // eq_init(&es->event_handler_queue, &es->arena);
 }
 
 void es_deinit(event_system_t *const es)
@@ -26,15 +28,18 @@ void es_deinit(event_system_t *const es)
     assert(es->event_types);
 
     // do we care about ongoing events?
+    // eq_deinit(&es->event_handler_queue);
+
     hm_destroy(es->event_types);
 }
 
 es_status_t es_create_publisher(event_system_t *const es, const event_type_opts_t *const event_type_opts)
 {
     assert(es);
-    event_type_t *event;
+    assert(event_type_opts);
 
-    hm_status_t status = hm_reserve(&es->event_types, &event_type_opts->type_id, (void**)&event);
+    event_type_t *event=0;
+    hm_status_t status = hm_reserve(&es->event_types, &event_type_opts->event_type_id, (void**const)&event);
 
     // Detecting if publisher of the event already registered in a system,
     // valid state and is a detectable runtime error
@@ -56,11 +61,11 @@ event_id_t es_send_event(event_system_t *const es, event_id_t event_type_id, voi
     // Access relevant event type by id
     event_type_t *type = hm_get(es->event_types, &event_type_id);
 
-    // Handler id
-    event_id_t event_id = es->next_event_handler_id++;
-
     // Trying to access event that is not stored in a system is an undefined condition!
     assert(type && "Event type doesn't exist!");
+
+    // Handler id
+    event_id_t event_id = es->next_event_handler_id++;
 
     // Allocate a handler for the event
     event_handler_t *handler;
@@ -75,6 +80,34 @@ event_id_t es_send_event(event_system_t *const es, event_id_t event_type_id, voi
     type->impl.send(type, handler);
 
     return event_id;
+}
+
+void es_subscribe(event_system_t *const es, const event_subscriber_opts_t *subscriber_opts)
+{
+    assert(es);
+
+    // Access relevant event type by id
+    event_type_t *type = hm_get(es->event_types, &subscriber_opts->event_type_id);
+
+    // Trying to access event that is not stored in a system is an undefined condition!
+    assert(type && "Event type doesn't exist!");
+
+    // Subscribing
+    type->impl.subscribe(subscriber_opts->subscriber_data, type);
+}
+
+void es_unsubscribe(event_system_t *const es, const event_subscriber_opts_t *subscriber_opts)
+{
+    assert(es);
+
+    // Access relevant event type by id
+    event_type_t *type = hm_get(es->event_types, &subscriber_opts->event_type_id);
+
+    // Trying to access event that is not stored in a system is an undefined condition!
+    assert(type && "Event type doesn't exist!");
+
+    // Unsubscribing
+    type->impl.unsubscribe(subscriber_opts->subscriber_data, type);
 }
 
 static int event_type_tick(const void *const key, void *const value, void *const param)
