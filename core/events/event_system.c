@@ -40,7 +40,9 @@ es_status_t es_create_publisher(event_system_t *const es, const event_type_opts_
     assert(event_type_opts);
 
     event_type_t *event=0;
-    hm_status_t status = hm_reserve(&es->event_types, &event_type_opts->event_type_id, (void**const)&event);
+    hm_status_t status = hm_reserve(&es->event_types,
+                                    &event_type_opts->event_type_id,
+                                    (void**const)&event);
 
     // Detecting if publisher of the event already registered in a system,
     // valid state and is a detectable runtime error
@@ -58,6 +60,7 @@ es_status_t es_create_publisher(event_system_t *const es, const event_type_opts_
 event_id_t es_send_event(event_system_t *const es, event_id_t event_type_id, void *const event_data)
 {
     assert(es);
+    assert(event_type_id < es->next_event_type_id && "Incorrect event_type_id");
 
     // Access relevant event type by id
     event_type_t *type = hm_get(es->event_types, &event_type_id);
@@ -86,6 +89,7 @@ event_id_t es_send_event(event_system_t *const es, event_id_t event_type_id, voi
 void es_subscribe(event_system_t *const es, const event_subscriber_opts_t *subscriber_opts)
 {
     assert(es);
+    assert(subscriber_opts);
 
     // Access relevant event type by id
     event_type_t *type = hm_get(es->event_types, &subscriber_opts->event_type_id);
@@ -100,6 +104,7 @@ void es_subscribe(event_system_t *const es, const event_subscriber_opts_t *subsc
 void es_unsubscribe(event_system_t *const es, const event_subscriber_opts_t *subscriber_opts)
 {
     assert(es);
+    assert(subscriber_opts);
 
     // Access relevant event type by id
     event_type_t *type = hm_get(es->event_types, &subscriber_opts->event_type_id);
